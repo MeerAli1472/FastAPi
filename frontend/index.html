@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Insurance Premium Predictor</title>
+<style>
+body { font-family: Arial, sans-serif; max-width: 600px; margin: auto; padding: 20px; }
+input, select { width: 100%; padding: 8px; margin: 5px 0; }
+button { padding: 10px 15px; background-color: #007BFF; color: white; border: none; cursor: pointer; }
+button:hover { background-color: #0056b3; }
+.result { margin-top: 20px; padding: 10px; border: 1px solid #ccc; }
+</style>
+</head>
+<body>
+<h2>Insurance Premium Predictor</h2>
+<form id="predictionForm">
+<label>Age: <input type="number" name="age" value="30"></label>
+<label>Weight (kg): <input type="number" name="weight" value="65"></label>
+<label>Height (m): <input type="number" step="0.01" name="height" value="1.7"></label>
+<label>Income (LPA): <input type="number" step="0.1" name="income_lpa" value="10"></label>
+<label>Smoker:
+<select name="smoker">
+<option value="true">Yes</option>
+<option value="false" selected>No</option>
+</select>
+</label>
+<label>City: <input type="text" name="city" value="Mumbai"></label>
+<label>Occupation:
+<select name="occupation">
+<option value="student">Student</option>
+<option value="private_job" selected>Private Job</option>
+<option value="retired">Retired</option>
+<option value="freelancer">Freelancer</option>
+<option value="government_job">Government Job</option>
+<option value="business_owner">Business Owner</option>
+<option value="unemployed">Unemployed</option>
+</select>
+</label>
+<button type="submit">Predict</button>
+</form>
+<div class="result" id="result"></div>
+
+<script>
+const form = document.getElementById('predictionForm');
+form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const formData = Object.fromEntries(new FormData(form).entries());
+
+    // Convert types correctly
+    formData.age = parseInt(formData.age);
+    formData.weight = parseFloat(formData.weight);
+    formData.height = parseFloat(formData.height);
+    formData.income_lpa = parseFloat(formData.income_lpa);
+    formData.smoker = formData.smoker === "true";
+
+    try {
+        const response = await fetch('http://127.0.0.1:8000/predict', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(formData)
+        });
+        const data = await response.json();
+        document.getElementById('result').innerText = JSON.stringify(data, null, 2);
+    } catch (err) {
+        document.getElementById('result').innerText = "Error: " + err;
+    }
+});
+</script>
+
+</body>
+</html>
